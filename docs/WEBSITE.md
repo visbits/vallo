@@ -28,8 +28,32 @@ On 2026-11-30 the user subsequently requested publication and explicitly chose
 the scoped source commit/push and the existing Vallo-only image publication and
 automatic GitOps reconciliation. It does not authorize changes to
 nirvanalabs.io, other applications, credentials, or deployment automation.
-Publication verification is pending. Keep the product-preview disclosures and
-noindex metadata: publishing this website does not launch the proposed services.
+The redesign is published at https://vallo.io/. The product-preview disclosures
+and noindex metadata remain: publishing this website does not launch the
+proposed services.
+
+Production verification on 2026-11-30 (2026-12-01 UTC):
+
+- Source release `2c199052db7b3252e61c8290701c18a90dfc3660`;
+  [publication workflow](https://github.com/visbits/vallo/actions/runs/46550475243)
+  succeeded, including component tests and the container production build.
+- Image digest:
+  `sha256:c9e61d6db9fe0905f06b404a0aa644106201ee93548885abd447c08f7adfcc93`.
+  The existing ImageUpdater recorded it in GitOps commit
+  `34349f15ed1ab97ff0202e13a9f53c3b64478338`.
+- Argo `cin1-vallo` is Synced and Healthy at that GitOps revision. The
+  deployment has two updated, Ready, available replicas and no terminating
+  replicas. No manual cluster mutation or shared manifest change was required.
+- Public HTTPS serves the Nirvana title, JavaScript/CSS, both official SVG
+  assets, and health endpoint. Missing assets return 404. Browser verification
+  covers the queue explorer, database ownership toggle, workflow, calculator,
+  and mobile navigation, with no page errors or mobile overflow.
+- `nirvanalabs.io` is unchanged. The customer transcript remains untracked and
+  was not committed. Docmost remains Not required.
+- Rollback requires pausing Vallo image tracking before restoring the previous
+  GitOps image digest
+  `sha256:9038a944a46a2a430b9f22c45585346ebe8e77736b39e4ebccbbab5d18f20922`
+  and reconciling the application; do not fight the automatic digest tracker.
 
 The Vallo repository owns this local prototype only; it is not the existing
 Nirvana production website repository. Its image publication, domain, tunnel,

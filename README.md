@@ -1,6 +1,6 @@
 # Nirvana Labs replacement website preview
 
-A local Vue 3 / Tailwind 4 redesign exploring **"A sandbox is a start. Not a
+A Vue 3 / Tailwind 4 redesign exploring **"A sandbox is a start. Not a
 stack."** It brings Nirvana's current cloud foundations together with the
 proposed complete-environment direction developed in the Vallo specifications.
 
@@ -8,7 +8,8 @@ This remains the `visbits/vallo` repository, not the production Nirvana website
 repository. On November 30, 2026, the user explicitly authorized publishing
 this redesign to `vallo.io` on `compute.cin1` through the existing Vallo
 pipeline. Publication verification is recorded in `docs/WEBSITE.md`.
-No changes to `nirvanalabs.io` are included.
+The preview is published at [vallo.io](https://vallo.io). No changes to
+`nirvanalabs.io` are included.
 
 ## Run locally
 
