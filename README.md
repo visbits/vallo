@@ -1,18 +1,14 @@
-# Vallo
+# Nirvana Labs replacement website preview
 
-## Controller concept preview
+A local Vue 3 / Tailwind 4 redesign exploring **"A sandbox is a start. Not a
+stack."** It brings Nirvana's current cloud foundations together with the
+proposed complete-environment direction developed in the Vallo specifications.
 
-The website explores agent-assisted or direct blueprint
-execution: compose infrastructure, deploy, test, review evidence, and replay a
-saved release. All identifiers and results are illustrative; the seed demo and
-compute calculator remain available below it. Run locally using the commands
-below. This is a product concept, not a working orchestration service.
-
-An original, responsive Vue 3 and Tailwind CSS 4 website concept for **vallo.io**.
-Complete, modular environments for development, research, and AI workflows:
-whole-environment seeds, independent agent machines, preloaded tools and skills,
-optional Kubernetes, private copy-on-write data, shared files, and object
-storage. Modern blue design, with compute billed hourly.
+This remains the `visbits/vallo` repository, not the production Nirvana website
+repository. On November 30, 2026, the user explicitly authorized publishing
+this redesign to `vallo.io` on `compute.cin1` through the existing Vallo
+pipeline. Publication verification is recorded in `docs/WEBSITE.md`.
+No changes to `nirvanalabs.io` are included.
 
 ## Run locally
 
@@ -23,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The server binds to loopback by default.
+The development server binds to loopback.
 
 ```sh
 npm test
@@ -31,64 +27,65 @@ npm run build
 npm run preview
 ```
 
-The production build is emitted to `dist/` and can be served by a static host.
-No environment variables, credentials, or backend are required by the website.
+The build is emitted to `dist/`. No environment variables, credentials,
+backend, or external font requests are required.
 
-## What's included
+## Core experience
 
-- Responsive landing page with original vector illustrations and a Vallo mark.
-- Interactive seed-to-fleet diagram: one immutable 5 TB seed, 1-50 independent
-  sandboxes, private changed blocks, and an automatically shared project folder.
-- Agent inspector with private files, Kubernetes, and shared-result views.
-- Optional Kubernetes module, initially off. Enabling it illustrates a full
-  application/API/database/queue stack and kubectl preconfigured on every agent
-  machine in the environment. Agent tooling and environment-specific skills
-  are presented as preloaded regardless of the Kubernetes choice.
-- Exact illustrative storage comparison: 250 TB of full starting copies versus
-  a 5 TB seed plus fifty 10 GB private changes (5.5 TB of logical backing data).
-- Four illustrative machine sizes and a reactive hourly compute calculator.
-- Keyboard-accessible navigation, native FAQ disclosures, reduced-motion support.
-- Local fonts and assets, with no analytics, remote font requests, or signup collection.
-- Component tests covering seed immutability, private-write isolation, shared
-  visibility, reset semantics, fleet bounds, storage arithmetic, calculator
-  sizes and bounds, navigation, focus management, and required product content.
+- Nirvana's official SVG logo, black/purple/mint palette, and editorial layout.
+- Interactive project VPC containing sandboxes, VMs, optional Kubernetes,
+  databases, queues, and storage.
+- Two database paths: API-managed with backups and dedicated resources, or
+  agent-operated through kubectl in the customer's cluster, outside the
+  database API inventory.
+- KubeBlocks queue direction, without invented engines or delivery guarantees.
+- Prepare, compose, build/test, and review/repeat workflow exploration.
+- Block/object storage, prepared seeds, and pinned release records.
+- All 26 published N1 shapes across three families.
+- Infrastructure calculator using Nirvana's published compute, storage, VPC,
+  public IPv4, and egress rates; no invented managed-service prices.
+- Mobile navigation, keyboard-operable controls, native FAQ disclosures,
+  reduced-motion support, and real links to Nirvana's existing core resources.
 
-## Demo boundary
+`src/App.vue` owns the page, `InfrastructurePricing.vue` owns the catalog and
+calculator, `infrastructure.js` holds published shapes/rates and calculation
+logic, and `nirvana.css` contains the current Tailwind theme and layout.
 
-**This is a website, not a cloud platform implementation.** Demo controls
-only update browser state. Resource state, capacities, and hourly rates are
-explicitly illustrative. No CLI or API is implemented, no infrastructure is
-created, no payment is taken, and no information is submitted. Storage pricing,
-retention, cluster topology, and production billing terms remain undefined.
-The website is deployed at [https://vallo.io](https://vallo.io); this does not
-imply availability of an operational sandbox service.
+The earlier `SeedFleet.vue`, `BlueprintDemo.vue`, and `style.css` are retained
+as historical prototype components, not mounted by the replacement homepage.
 
-Unchanged blocks remain seed-backed; private writes do not alter the seed or
-another agent. Shared results are intentionally visible across the project and
-survive private resets. The storage arithmetic excludes shared/object data,
-replication, metadata, compression, and overhead: it is not a physical-usage or
-billing promise. Import time, I/O throughput, and startup time are not guaranteed.
+## Data, assets, and scope
 
-Changing the Kubernetes module preserves simulated private data and shared
-results. It does not change the VM-only compute estimate; Kubernetes pricing is
-not defined by this demo. Data resets preserve the selected module configuration.
+Core product content, rates, and branding were reviewed against the rendered
+pages of [nirvanalabs.io](https://nirvanalabs.io/) on November 30, 2026.
+The official logo/icon are in `public/brand/`, sourced from the
+[brand kit](https://nirvanalabs.io/brand-kit). A system-font fallback is used;
+the commercial Neue Plak font was not redistributed.
 
-All calls to action lead to the working local demo or an existing page section,
-not to invented signup or documentation endpoints.
+Published infrastructure claims are attributed to Nirvana, not independently
+benchmarked here. The new blueprint workflow and KubeBlocks service policies
+are explicitly product direction. Database/queue engines, operational
+guarantees, and service pricing are not inferred from KubeBlocks support alone.
 
-See [the website specification](docs/WEBSITE.md) for scope, acceptance criteria,
-and business concepts, and [the prototype design](docs/PROTOTYPE.md) for how the
-product would work.
+The source inventory, approval, and acceptance criteria are in
+[docs/WEBSITE.md](docs/WEBSITE.md). The platform design remains a draft in
+[docs/PROTOTYPE.md](docs/PROTOTYPE.md). No campaign, use-case, case-study, or
+blog landing pages are rebuilt. Existing company and legal pages are linked.
+Local customer research is not a website asset and must not be published.
 
-## Dependency checks
+## Preview boundary
 
-`npm audit --omit=dev` reports no production dependency vulnerabilities at
-verification time. The full audit has four moderate findings in transitive
-test-formatting dependencies (`js-beautify`, `editorconfig`, `glob`, and
-`minimatch`). They are not included in the website bundle. Recheck upstream
-updates before adopting this project's tooling for production development.
+Interactive controls are browser-only. They do not provision infrastructure,
+contact a model, create PRs, submit information, or charge a payment method.
+External links navigate to Nirvana's existing services. The page is marked
+`noindex, nofollow` while it is a replacement preview.
 
-## Container and deployment
+Software replay does not restore historical database contents, process
+memory, or external side effects. A persistent workspace is not a guarantee of
+full-machine recovery. Shared project connectivity does not grant credentials
+or administration.
+
+## Container and existing delivery pipeline
 
 ```sh
 docker build -t vallo:local .
@@ -97,21 +94,13 @@ docker run --rm --read-only --cap-drop=ALL \
   -p 127.0.0.1:8080:8080 vallo:local
 ```
 
-The immutable, non-root Nginx container serves port 8080 and `/healthz`.
-Only `/tmp` must be writable. HTML is revalidated, hashed assets are cached
-immutably, and missing paths return 404. No application runtime configuration
-or writable persistent volume is needed.
+The non-root Nginx container serves the static site and `/healthz`; `/tmp` is
+the only writable runtime path. The image and pipeline names remain unchanged.
 
-Source: [visbits/vallo](https://github.com/visbits/vallo).
-
-The publish workflow validates pull requests and publishes successful `main`
-builds to `ghcr.io/visbits/vallo:latest`, with a second `sha-<commit>` tag.
-Each build runs the component tests and production compilation inside Docker.
-Publishing uses GitHub's built-in repository token; no custom registry secret
-is required in this repository.
-
-The delivery pipeline is configured to track the image digest in the deployment
-repository and reconcile it through Argo CD at [vallo.io](https://vallo.io).
-Image tracking and automatic reconciliation are scoped to Vallo; pruning and
-self-healing remain disabled. Pause Vallo's image tracker before a manual
-rollback so it cannot overwrite a known-good digest pin.
+The existing publish workflow validates pull requests and publishes main
+builds to `ghcr.io/visbits/vallo:latest` and a `sha-<commit>` tag. Builds run
+component tests before producing the site. GitOps image tracking and automatic
+Argo reconciliation are scoped to Vallo at `vallo.io`; pruning and self-healing
+remain disabled. Do not push the Nirvana preview into that pipeline without
+explicit publication authorization. Pause image tracking before an approved
+manual rollback so it cannot overwrite a known-good digest.

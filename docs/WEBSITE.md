@@ -7,6 +7,133 @@ How the product would actually work (architecture, APIs, infrastructure, securit
 is in [PROTOTYPE.md](PROTOTYPE.md). Only the website is implemented; the product
 described here is a concept.
 
+The current website source is the Nirvana Labs replacement preview below.
+Earlier sections record the Vallo website associated with the existing
+deployment pipeline.
+
+## Complete-environment website overhaul
+
+Status: Implemented
+
+Requested on 2026-11-30: overhaul the website around complete, repeatable
+environments for agents, rather than sandbox compute alone. The user selected
+direction 3 ("a sandbox is a start not a stack"), requested a Nirvana-branded
+replacement preview, and instructed us to build it. The corrected source site
+is https://nirvanalabs.io/, not nirvana.io or nirvana.ai. This approves local
+website implementation of that direction. Docmost remains Not required.
+No push or deployment is included in this request.
+
+On 2026-11-30 the user subsequently requested publication and explicitly chose
+"Replace vallo.io on compute.cin1 with this Nirvana redesign." This authorizes
+the scoped source commit/push and the existing Vallo-only image publication and
+automatic GitOps reconciliation. It does not authorize changes to
+nirvanalabs.io, other applications, credentials, or deployment automation.
+Publication verification is pending. Keep the product-preview disclosures and
+noindex metadata: publishing this website does not launch the proposed services.
+
+The Vallo repository owns this local prototype only; it is not the existing
+Nirvana production website repository. Its image publication, domain, tunnel,
+and GitOps wiring are unchanged. Do not push this rebrand through the existing
+Vallo auto-deployment pipeline without a separate publication decision.
+
+Approved scope:
+
+- Lead with a complete environment: prepared sandboxes, VMs, optional
+  Kubernetes, databases, queues, block/object storage, and repeatable blueprints.
+- Make the shared project VPC understandable: branches/environments in a
+  project communicate privately; do not imply per-branch network isolation.
+- Explain both KubeBlocks paths: Vallo API-managed databases with backups and
+  dedicated resources versus kubectl-operated databases inside the customer's
+  optional cluster, absent from the Vallo database API.
+- Show the development loop and the durable release formula. Agent edits and
+  PRs do not imply automatic approval to merge or deploy.
+- Retain seed/copy-on-write concepts as supporting detail, not the entire
+  product. Keep all demonstrations browser-only and explicitly illustrative.
+- Do not copy Maritime wording, use its unmeasured percentage split, imply
+  Vallo capabilities are operational, or publish unapproved prices, backup
+  guarantees, resource guarantees, or recovery/startup benchmarks.
+- Use Nirvana Labs' official logo and published black/purple/mint palette:
+  #625CE2, #948BEB, #1B1924, #2FF3C8, black, and white. Use a system-font
+  fallback rather than redistribute its commercial Neue Plak font without a
+  supplied license.
+- Focus on the homepage/core product experience, compute, sandboxes, storage,
+  networking, Kubernetes, databases/queues, workflow, pricing, and developer
+  entry points. Link existing company/legal/developer pages rather than
+  rebuild use-case, campaign, blog, or case-study landing pages.
+- Keep published Nirvana infrastructure facts and list rates separate from
+  proposed blueprints and service-management features. Published claims are
+  source-attributed, not independently benchmarked. Do not infer that a saved
+  workspace restores process memory or that host redundancy guarantees no
+  interruption to a job.
+- Queues use KubeBlocks, as requested. Do not assume particular queue engines,
+  delivery guarantees, backups, or both database management modes apply to
+  queues until those contracts are confirmed.
+
+Four exploratory directions: a light project-network canvas, a dark technical
+control room, an editorial sandbox-versus-stack story, and an interactive
+development journey. Recommendation: the project canvas makes the combined
+environment and its networking boundary clearest; the control room is denser,
+the editorial direction prioritizes positioning, and the journey emphasizes
+developer workflows.
+
+Acceptance criteria: the selected design conveys the product and both database
+ownership paths without backend calls; navigation and concept controls work
+with keyboard and on mobile; no horizontal overflow at small widths; focused
+component tests and production build pass. Publishing requires a separate
+instruction.
+
+Local implementation verified on 2026-11-30: the editorial direction is built
+in Vue/Tailwind with Nirvana's official logo and palette. It includes a
+six-resource project VPC explorer, separate database-management modes,
+KubeBlocks queues, a four-stage workflow, storage/seed explanations, all
+26 published N1 shapes, and an infrastructure calculator using the source
+rates. Documentation, console, contact, security, and legal links point to
+existing Nirvana destinations. Legacy seed/blueprint demo components remain
+in source but are no longer mounted on the replacement homepage.
+
+All 19 component tests and the production build pass. The built site was
+checked at 320, 390, 768, 1024, and 1440 pixels with no document overflow.
+Resource selection, database modes, workflow controls, calculator, internal
+anchors, mobile navigation, and keyboard focus/activation work. No external
+requests or browser errors occurred during these interactions. This verifies
+the website only, not the infrastructure or proposed services. No push,
+production release, DNS change, or deployment reconciliation was performed.
+
+### Source inventory and content boundaries
+
+Read on 2026-11-30: the rendered homepage, product overview, compute, agent
+sandboxes, storage, networking, orchestration, pricing, brand kit, security,
+benchmark index, and about page at nirvanalabs.io. The markdown representation
+of many product pages is only an index; the rendered HTML was also inspected.
+Campaigns and individual reports/case studies are deliberately outside scope.
+
+- [Compute](https://nirvanalabs.io/product/compute): N1 highcpu, standard, and
+  highmem families; AMD EPYC 9354P; memory ratios 2/4/8 GB per vCPU.
+- [Sandboxes](https://nirvanalabs.io/product/compute/agent-sandboxes): ephemeral
+  and persistent modes; persistent /workspace storage is distinct from full
+  filesystem or process-state recovery.
+- [Storage](https://nirvanalabs.io/product/storage): Accelerated Block Storage,
+  20K baseline/up to 600K burst IOPS and up to 1.6 GB/s writes, with workload
+  caveats; NVMe-backed S3 object storage, regions us-sva-2 and us-wdc-1.
+- [Networking](https://nirvanalabs.io/product/networking): VPCs, firewall rules,
+  static public IPs, and private connectivity. The proposed shared project VPC
+  composition is described separately from currently published networking.
+- [Kubernetes](https://nirvanalabs.io/product/orchestration): NKS with managed
+  control plane operations, customizable workers, and no management-layer fee;
+  nodes retain VM charges.
+- [Pricing](https://nirvanalabs.io/pricing): $0.016/vCPU-hour, $0.004/GB RAM-hour,
+  $0.00013/GB-hour for block or object storage, $0.02/GB external egress,
+  $5/VPC-month, $0.004/public IPv4-hour, 730 hours/month. Current infrastructure
+  estimates exclude database/queue management, support, taxes, and other
+  unselected resources. Do not use the old Vallo illustrative rates.
+- [Brand kit](https://nirvanalabs.io/brand-kit): locally copied official SVG
+  logo/icon assets; no third-party customer logos or endorsements transferred
+  to the new product direction.
+- [Security](https://nirvanalabs.io/security) and
+  [benchmarks](https://nirvanalabs.io/benchmark-results): link the published
+  evidence rather than expanding compliance or performance promises to the
+  new orchestration/service concept.
+
 ## Controller concept preview
 
 Status: Implemented
@@ -66,7 +193,7 @@ Production verification on 2026-11-05:
 
 Status: Draft
 
-Recorded at the user's request on 2026-11-04 through 2026-11-23. These are
+Recorded at the user's request on 2026-11-04 through 2026-11-30. These are
 positioning and business notes, not implemented capabilities, published terms,
 or approval to build, deploy, or make public promises. The existing public
 marketing remains provider-neutral; named integration targets here do not
@@ -84,6 +211,24 @@ shareable copy of your whole stack for every branch.**
 
 The core loop is: describe or submit, compose, resolve a release, deploy, test,
 collect evidence, report, then release or retain.
+
+### One project network, two database options
+
+Each project has a private VPC shared by its environments and branches.
+Sandboxes, VMs, databases, and Kubernetes can communicate within that project's
+IP space, making it easier to compose and test a complete stack.
+
+KubeBlocks supports two proposed database offerings: **Vallo-managed databases**
+created through the Vallo API with backups and dedicated resources, and
+**agent-operated databases** created through kubectl inside the customer's
+optional Kubernetes cluster. The latter do not appear in Vallo's database API
+and do not automatically inherit the managed offering's backup guarantees.
+
+These are product requirements, not live capabilities or published service
+terms. Resource guarantees, backup policies, and pricing remain undefined.
+See [the prototype design](PROTOTYPE.md#6a-project-vpc-and-kubeblocks-databases)
+for ownership, networking, replay, and lifecycle boundaries. No website UI
+change or deployment is included in this specification update.
 
 ### Who it is for
 

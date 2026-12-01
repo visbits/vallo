@@ -6,6 +6,10 @@ document describes how the real product would work if we built it. Choices
 marked *proposed* are defaults for the prototype, not commitments. Recording
 this design does not authorize implementation, deployment, or security changes.
 
+Docmost documentation: Not required, continuing the recorded Vallo product
+specification decision. This document does not change the existing
+compute.cin1 KubeBlocks installation or assign it customer database workloads.
+
 Inputs: the November 04 customer integration feedback, the
 [November 05 customer interview](dan-alaqmar-chat.txt), and a local spike on
 2026-11-23 confirming that `cloudflared tunnel --url` (version 2026.10.2)
@@ -27,8 +31,10 @@ Design principles:
 1. **Deterministic execution.** Routine runs are executed by a controller using
    ordinary tools (Terraform/OpenTofu, Helm, shell). No LLM is involved in a
    normal run, so runs are cheap, repeatable, and auditable.
-2. **Agents author and repair, they do not operate.** An agent writes or fixes
-   the blueprint and infrastructure code. Once reviewed, the controller runs it.
+2. **Vallo agents author and repair; routine runs are deterministic.** An agent
+   writes or fixes the blueprint and infrastructure code. Once reviewed, the
+   controller runs it. Customer agents may also operate permitted resources
+   directly, including the kubectl database path in section 6A.
 3. **Provider-neutral.** Blueprints state requirements; adapters map them onto
    the Nirvana API first, then OpenStack, AWS, or others.
 4. **Everything is a record.** Runs, jobs, release records, and evidence are
@@ -66,11 +72,13 @@ or VMs launched through the provider adapter.
 
 | Concept | Description |
 | --- | --- |
-| Project | A connected GitHub repository, its installation, policies, quotas, and default blueprint path |
+| Project | A connected GitHub repository, its installation, policies, quotas, default blueprint path, and VPC shared by its environments/branches |
 | Component/profile | Versioned unit: runtime/image, inputs/outputs, dependencies, resources, readiness, network needs, cleanup |
 | Blueprint | Components plus build/deploy/test steps, dependencies, and configuration references; lives in the repo as `vallo.yml` |
 | Release record | Immutable, checksummed resolution of a blueprint: commits, image digests, seed versions, module versions |
 | Environment | Allocated machines/clusters/data/services with an owner, isolation boundary, lease, and optional preview URL |
+| Project VPC | Private address space connecting the project's sandboxes, VMs, databases, and Kubernetes across environments/branches |
+| Database | KubeBlocks-backed resource with either Vallo API management or customer/agent kubectl management; these are separate ownership paths |
 | Run | One invocation for a commit: resolved inputs, policy, budget, jobs, outcome |
 | Job | Bounded attempt: status, inputs, outputs, timeout, cancellation |
 | Evidence bundle | Durable facts and artifact references for a run |
@@ -179,6 +187,75 @@ Adapter {
 - Full portability is a goal, not a promise: differing capabilities are
   expected.
 
+## 6A. Project VPC and KubeBlocks databases
+
+Status: Draft. Product direction recorded on 2026-11-30; not an implemented
+service or approval to provision infrastructure.
+
+### Shared project network
+
+Each project has a VPC. Vallo provisions its sandboxes, VMs, databases, and
+Kubernetes into that project's private network. Environments and branches
+within the project share its IP space and can communicate privately without
+per-connection public tunnels. Different projects remain separate network
+boundaries; this is not one VPC for the entire customer account.
+
+This refines the earlier blanket per-environment network-isolation wording:
+branch environments retain their resource identities and lifecycle, but are
+not mutually network-isolated inside a project. Private reachability does not
+grant database credentials or Kubernetes administration. Address allocation,
+private DNS, Kubernetes pod/service routing, and enforcement are still design
+work; shared IP space does not prescribe a single subnet or CNI implementation.
+
+### Two database ownership paths
+
+Both flavors use KubeBlocks; the difference is management responsibility and
+interface, not a different database engine.
+
+Additional direction recorded on 2026-11-30: KubeBlocks also backs queues for
+worker coordination and asynchronous application jobs. Queues are part of the
+complete environment alongside databases. Supported engines, provisioning
+interfaces (including whether both database modes apply), persistence,
+delivery semantics, backup/recovery, quotas, and pricing remain undefined.
+This does not establish a deployed queue service.
+
+| | Flavor 1: Vallo-managed | Flavor 2: customer/agent-operated |
+| --- | --- | --- |
+| Interface | Vallo API creates and manages databases | kubectl against the customer's optional Kubernetes cluster |
+| Database API inventory | Appears in Vallo's database API | Does not appear in Vallo's database API; no automatic adoption |
+| Resources | Dedicated database resources | Resources within the customer's Kubernetes allocation |
+| Backups | Included as a managed capability; policy and recovery objectives remain undefined | Backup defaults and responsibilities remain undecided; do not imply the managed offering's guarantees |
+| Intended use | Managed database dependencies for customer workloads | Agents in sandboxes directly create and operate databases for their stacks and tests |
+| Kubernetes dependency | KubeBlocks requires backing Kubernetes infrastructure; its placement is undecided | Requires the customer's optional Kubernetes cluster |
+
+For flavor 1, "dedicated resources" is a requirement, not yet a promise of
+dedicated physical hosts, nodes, or clusters. CPU/memory reservations, storage,
+placement, supported engines, HA, upgrades, and pricing need explicit contracts.
+Backup storage, schedules, retention, encryption, restore validation, and
+recovery objectives must be defined before claiming recoverable managed backups.
+
+For flavor 2, agents use Kubernetes resources directly rather than Vallo database
+CRUD. The Vallo database API is not a second desired-state owner for those
+objects. API invisibility does not mean exemption from the containing cluster's
+resource limits, lifecycle, or platform accounting. Exact permissions and
+accounting remain to be designed.
+
+### Composition and lifecycle
+
+Blueprints must distinguish creating a managed database, referencing an existing
+one, and deploying KubeBlocks definitions into the customer's cluster. Release
+records pin engine/image versions, relevant KubeBlocks definitions and versions,
+resource requirements, and non-secret configuration. Credentials remain
+references. Database contents require a separate backup/restore decision;
+replaying a blueprint does not restore data.
+
+The VPC is project-owned, not owned by an individual branch run. Branch cleanup
+must not destroy the shared VPC or another environment's resources. Managed
+database retention, branch-specific versus shared database ownership, and
+kubectl-created database/PVC cleanup need explicit policies before implementation.
+Deletion of a sandbox alone does not imply permission to delete its cluster or
+databases.
+
 ## 7. GitHub to deployment to preview URL
 
 ### 7.1 Trigger
@@ -242,8 +319,9 @@ network must allow egress to Cloudflare on port 7844.
 - Branch code is untrusted. It never receives the controller's long-lived
   provider, Cloudflare, or GitHub credentials; only per-run, least-privilege,
   short-lived ones.
-- Environments are isolated from each other, from the management network,
-  and from platform credentials. Control endpoints (agent, runner) are never
+- Projects are network-isolated from other projects and the management network;
+  environments/branches within one project share private reachability (section
+  6A). Platform credentials remain inaccessible. Control endpoints (agent, runner) are never
   exposed through preview tunnels; only ports declared in `expose`.
 - Public previews of untrusted code are an abuse and phishing vector: gate by
   default, enforce TTLs, apply rate limits, and keep a takedown path.
@@ -389,6 +467,9 @@ A record contains:
 - Non-secret configuration, component relationships, resource requirements,
   deployment order, readiness gates, test commands, and validation criteria.
 - Immutable seed/data snapshot references with checksums.
+- Database management mode, pinned engine and KubeBlocks deployment versions,
+  configuration/resource requirements, and explicit backup references when
+  data restoration is requested (section 6A).
 - Secret references only; never credentials, tokens, kubeconfigs, or raw
   Terraform state.
 - Links to the run, outcome, and evidence. Record which releases actually
@@ -468,7 +549,9 @@ selected backend. Fifty clones still contend for I/O.
 Controls: per-project quota of active environments, auto-destroy on branch
 delete/PR close, idle sleep or destroy, hard TTL enforced by the platform (not
 a timer inside the guest) covering child workers, Kubernetes resources,
-volumes, networks, and tunnels. Workflow budgets cover compute and model usage;
+environment-owned volumes, networks, and tunnels. The shared project VPC and
+separately owned databases are not branch-lease children (section 6A).
+Workflow budgets cover compute and model usage;
 stop admitting work at the boundary and define whether in-flight jobs finish,
 checkpoint, or terminate. Externally billed model usage cannot be hard-capped
 without customer integration. Metering has durable start/stop events; compute is
@@ -559,7 +642,16 @@ Draft acceptance scenarios, not completed tests:
 - A unit/e2e failure produces structured evidence; a transient provider error
   retries without invoking the agent; a deployment bug triggers the repair loop,
   which stays within attempt, cost, and permission limits.
-- Branch code cannot read controller credentials or reach other environments.
+- Branch code cannot read controller credentials or reach other projects or
+  the management network; sandboxes, VMs, databases, and Kubernetes in the same
+  project can communicate privately across branches without public tunnels.
+- An API-managed database is visible through the Vallo database API, receives
+  its dedicated allocation, and passes backup/restore validation against the
+  agreed policy.
+- An agent creates and operates a database through kubectl in the customer's
+  optional Kubernetes cluster; it remains absent from the Vallo database API.
+- Branch expiry preserves the project's VPC and separately owned databases;
+  database and PVC cleanup follows the explicitly selected ownership policy.
 - A retained release replays through preflight; missing artifacts fail
   explicitly rather than resolving newer versions.
 - Budget exhaustion, cancellation, and lease expiry yield explicit outcomes,
@@ -569,6 +661,12 @@ Draft acceptance scenarios, not completed tests:
 
 - Terraform versus OpenTofu, Ansible's role, state storage and locking.
 - Blueprint schema and ownership; Kubernetes/VM topology and tenancy.
+- Project VPC address allocation, private DNS, Kubernetes routing, and access
+  policies for untrusted fork/discovery code sharing a project's network.
+- KubeBlocks managed-service placement, engine support, definition of dedicated
+  resources, HA/upgrades, backup/restore policies, pricing, and database retention.
+- Agent kubectl permissions, database/PVC lifecycle, backup responsibility, and
+  accounting; any future transfer between database management modes.
 - Nirvana API contract and capabilities; OpenStack and AWS priority.
 - Storage backend and cross-node clone behavior.
 - Credentials and agent approval boundaries; GitHub App permissions; fork PR

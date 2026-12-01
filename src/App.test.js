@@ -1,82 +1,87 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import App from './App.vue'
+import InfrastructurePricing from './InfrastructurePricing.vue'
 
 afterEach(() => {
   document.body.innerHTML = ''
   vi.restoreAllMocks()
 })
 
-describe('Vallo website', () => {
-  it('presents the brand and required product capabilities with a demo boundary', () => {
+describe('Nirvana complete environment preview', () => {
+  it('explores resources and distinguishes published infrastructure from proposed services', async () => {
     const wrapper = mount(App)
-    expect(wrapper.find('h1').text()).toContain('From repos')
-    for (const text of ['vallo.io', 'Virtual machines', 'Kubernetes', 'Block storage', 'Object storage', 'Billed by the hour', 'Browser-only simulation', 'Shared project folder', 'Research Stack']) {
-      expect(wrapper.text()).toContain(text)
-    }
-    expect(wrapper.get('.hero-description').text()).toContain('Turn your code, dependencies, and deployment knowledge into a blueprint')
-    expect(wrapper.get('.concept-notice').text()).toContain('All workflows and results below are simulated')
-    expect(wrapper.get('.compute-card').text()).toContain('Preload agent tooling and environment-specific skills')
-    expect(wrapper.get('.kubernetes-card').text()).toContain('Enable Kubernetes and rapidly deploy databases, queues, and supporting services')
-    expect(wrapper.get('.included-line').text()).toContain('Add Kubernetes when your workflow needs it')
-    expect(wrapper.text()).not.toContain('Every sandbox includes a Kubernetes environment')
-    expect(wrapper.text()).not.toContain('Kubernetes is part of every sandbox')
+    await wrapper.get('#resource-queues').trigger('click')
+    expect(wrapper.get('#resource-queues').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('#resource-sandboxes').attributes('aria-pressed')).toBe('false')
+    expect(wrapper.get('#resource-detail').text()).toContain('delivery semantics')
+    expect(wrapper.get('#resource-detail a').attributes('href')).toBe('#services')
+    await wrapper.get('#resource-storage').trigger('click')
+    expect(wrapper.get('#resource-detail').text()).toContain('S3-compatible')
+    expect(wrapper.get('#resource-detail a').attributes('href')).toBe('https://nirvanalabs.io/product/storage')
   })
 
-  it('calculates each size at the minimum, default, and maximum runtimes', async () => {
+  it('switches database ownership without implying managed backups or API inventory for agent databases', async () => {
     const wrapper = mount(App)
-    for (const [id, cpu, ram, rate] of [['s', 2, 4, .04], ['m', 4, 8, .08], ['l', 8, 16, .16], ['xl', 16, 32, .32]]) {
-      await wrapper.get(`input[value="${id}"]`).setValue()
-      expect(wrapper.find('.machine-summary').text()).toBe(`${cpu} vCPU / ${ram} GB RAM`)
-      for (const hours of [1, 8, 72]) {
-        await wrapper.get('#hours').setValue(hours)
-        expect(wrapper.get('[data-testid="estimate"]').text()).toBe(`$${(rate * hours).toFixed(2)}`)
-      }
-    }
-    expect(wrapper.text()).toContain('Not a published price list')
-    expect(wrapper.text()).toContain('one sandbox, not the fleet')
-    const estimate = wrapper.get('[data-testid="estimate"]').text()
-    await wrapper.get('#kube-enabled').setValue(true)
-    expect(wrapper.get('[data-testid="estimate"]').text()).toBe(estimate)
-    await wrapper.get('#kube-enabled').setValue(false)
-    expect(wrapper.get('[data-testid="estimate"]').text()).toBe(estimate)
-    expect(wrapper.get('.estimate-disclaimer').text()).toContain('Kubernetes and storage pricing')
+    expect(wrapper.get('.mode-content').text()).toContain('Nirvana database API')
+    await wrapper.get('.mode-tabs button:last-child').trigger('click')
+    expect(wrapper.get('.mode-content').text()).toContain('kubectl')
+    expect(wrapper.get('.mode-content').text()).toContain('Your Kubernetes cluster only')
+    expect(wrapper.get('.mode-content').text()).toContain('Not covered by managed-service guarantees')
+    await wrapper.get('.mode-tabs button:first-child').trigger('click')
+    expect(wrapper.get('.mode-title').text()).toBe('You ask. Nirvana manages.')
   })
 
-  it('opens mobile navigation and closes it when following a section link', async () => {
+  it('navigates the proposed workflow while retaining approval and replay boundaries', async () => {
     const wrapper = mount(App)
-    const toggle = wrapper.get('.mobile-toggle')
-    expect(toggle.attributes('aria-expanded')).toBe('false')
-    await toggle.trigger('click')
-    expect(toggle.attributes('aria-expanded')).toBe('true')
+    await wrapper.get('.workflow-tabs button:last-child').trigger('click')
+    expect(wrapper.get('.workflow-detail').text()).toContain('Review a repair in a PR before approved deployment')
+    expect(wrapper.get('.workflow-output').text()).toContain('object-stored release record')
+    await wrapper.get('.workflow-tabs button:first-child').trigger('click')
+    expect(wrapper.get('.workflow-detail').text()).toContain('You set the expected outcomes')
+  })
+
+  it('closes mobile navigation and routes the main CTA to a keyboard-operable resource', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    const scroll = vi.fn()
+    wrapper.get('#environment').element.scrollIntoView = scroll
+    await wrapper.get('.mobile-toggle').trigger('click')
+    expect(wrapper.get('.mobile-toggle').attributes('aria-expanded')).toBe('true')
     await wrapper.get('#mobile-nav a').trigger('click')
     expect(wrapper.find('#mobile-nav').exists()).toBe(false)
-  })
-
-  it('routes controller and seed CTAs to their respective controls', async () => {
-    const scroll = vi.fn()
-    const wrapper = mount(App, { attachTo: document.body })
-    wrapper.get('#controller-demo').element.scrollIntoView = scroll
-    wrapper.get('#sandbox-demo').element.scrollIntoView = scroll
-    await wrapper.get('.hero-actions button').trigger('click')
-    expect(scroll).toHaveBeenCalledWith({ block: 'center' })
-    expect(document.activeElement.id).toBe('blueprint-entry')
-    await wrapper.get('.estimate-card button').trigger('click')
-    expect(document.activeElement.id).toBe('fleet-size')
+    await wrapper.get('.hero-cta').trigger('click')
+    expect(scroll).toHaveBeenCalled()
+    expect(document.activeElement.id).toBe('resource-sandboxes')
     wrapper.unmount()
   })
+})
 
-  it('uses valid section anchors and native accessible FAQ disclosures', () => {
-    const wrapper = mount(App)
-    for (const link of wrapper.findAll('a[href^="#"]')) {
-      const target = link.attributes('href')
-      if (target !== '#') expect(wrapper.find(target).exists()).toBe(true)
-    }
-    const questions = wrapper.findAll('.faq-list details')
-    expect(questions).toHaveLength(13)
-    for (const question of questions) {
-      expect(question.find('summary').text().length).toBeGreaterThan(10)
-      expect(question.find('p').text().length).toBeGreaterThan(30)
-    }
+describe('Published infrastructure calculator', () => {
+  it('updates resource costs from selections, without multiplying traffic by hours', async () => {
+    const wrapper = mount(InfrastructurePricing)
+    await wrapper.get('#estimate-hours').setValue(1)
+    await wrapper.get('#estimate-block').setValue(0)
+    await wrapper.get('#estimate-object').setValue(0)
+    await wrapper.get('input[type="checkbox"]').setValue(false)
+    await wrapper.get('#estimate-egress').setValue(100)
+    expect(wrapper.get('[data-testid="estimate"]').text()).toBe('$2.13')
+    await wrapper.get('#estimate-hours').setValue(8)
+    expect(wrapper.get('[data-testid="estimate"]').text()).toBe('$3.02')
+    await wrapper.get('#estimate-block').setValue(1000)
+    await wrapper.get('#estimate-object').setValue(1000)
+    await wrapper.get('#estimate-ip').setValue(1)
+    expect(wrapper.get('[data-testid="estimate"]').text()).toBe('$5.14')
+  })
+
+  it('keeps size and pricing valid when moving a large standard machine to another family', async () => {
+    const wrapper = mount(InfrastructurePricing)
+    await wrapper.get('#estimate-shape').setValue(192)
+    await wrapper.get('.family-tabs button:first-child').trigger('click')
+    expect(wrapper.get('#estimate-shape').element.value).toBe('96')
+    expect(wrapper.get('#estimate-shape').text()).toContain('96 vCPU / 192 GB')
+    await wrapper.get('.catalog-toggle').trigger('click')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(8)
+    expect(wrapper.get('tbody tr:last-child').text()).toContain('$2.304')
+    expect(wrapper.get('[data-testid="estimate"]').text()).toBe('$1,705.90')
   })
 })
